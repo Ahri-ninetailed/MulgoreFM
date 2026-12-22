@@ -4,7 +4,9 @@
 -- inner whitespace collapsed. A suffix after the last "-" is taken as the
 -- realm (spaces removed); without one the player's own normalized realm is
 -- appended, so "Name" and "Name-OwnRealm" give the same key while the same
--- name on two realms gives two keys. The player's own key is built once from
+-- name on two realms gives two keys. Forever hides realm names (the realm APIs
+-- can return ""); names are unique there, so the key is then the name alone.
+-- The player's own key is built once from
 -- the unit API and used for every own message, outgoing whispers included.
 -- When no usable name exists but a player GUID does, the key is "guid:<GUID>".
 --
@@ -148,11 +150,8 @@ function Voices.CanonicalKey(sender)
 	end
 	if realm == nil or realm == "" then
 		realm = Voices.LocalRealm()
-		if not realm then
-			return nil
-		end
 	end
-	return base .. "-" .. realm
+	return realm and (base .. "-" .. realm) or base
 end
 
 local function OwnFullName()
@@ -193,8 +192,9 @@ function Voices.OwnKey()
 	local name, realm = OwnFullName(), Voices.LocalRealm()
 	if name and realm then
 		ownKey = name .. "-" .. realm
+		return ownKey
 	end
-	return ownKey
+	return name -- no realm (yet): not cached, the realm may still become known
 end
 
 function Voices.RefreshOwnKey()

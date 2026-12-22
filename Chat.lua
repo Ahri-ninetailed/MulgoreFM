@@ -85,7 +85,8 @@ end
 local function SenderKey(event, sender, guid)
 	local own = ns.Voices.OwnKey()
 	if event == "CHAT_MSG_WHISPER_INFORM" or IsOwnGuid(guid) then
-		return own, true
+		-- Without a usable own name the player's cow is the one /mfm test uses.
+		return own or "MulgoreFM-Test", true
 	end
 	local key = ns.Voices.CanonicalKey(sender)
 	if key then
